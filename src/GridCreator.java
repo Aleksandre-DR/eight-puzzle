@@ -1,16 +1,17 @@
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 import java.util.Scanner;
 
 public class GridCreator {
     private static final int BLANK_BOX = 9;      // number 9 represents blank box in grid
     private static final int gridSize = 9;
-    private static ArrayList<Integer> grid;
+    private static List<Integer> grid;
 
     private GridCreator() {
     }
 
-    public static ArrayList<Integer> createGrid(){
+    public static List<Integer> createGrid() {
         grid = new ArrayList<>();
         fillGridFirstly();
 
@@ -32,13 +33,12 @@ public class GridCreator {
     }
 
     private static int countParity() {
-        int correctNumberAtIndex, parity = 0;
-        ArrayList<Integer> tempGrid = (ArrayList<Integer>) grid.clone();
+        int parity = 0;
+        List<Integer> tempGrid = new ArrayList<>(grid);
 
         for (int i = 0; i < gridSize; i++) {
-            correctNumberAtIndex = i + 1;           // number i+1 should be at index i
-            if (tempGrid.get(i) != correctNumberAtIndex) {
-                Collections.swap(tempGrid, i, tempGrid.indexOf(correctNumberAtIndex));
+            if (tempGrid.get(i) != i + 1) {             // i-th box should have number i+1
+                Collections.swap(tempGrid, i, tempGrid.indexOf(i + 1));
                 parity++;
             }
         }

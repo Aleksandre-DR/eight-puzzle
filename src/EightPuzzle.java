@@ -1,8 +1,8 @@
-import java.util.ArrayList;
+import java.util.List;
 
 public class EightPuzzle {
     public static void main(String[] args) {
-        ArrayList<Integer> grid = GridCreator.createGrid();
+        List<Integer> grid = GridCreator.createGrid();
         EightPuzzleSolver.solve(grid);
     }
 }

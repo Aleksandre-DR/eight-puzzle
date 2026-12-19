@@ -1,16 +1,17 @@
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class EightPuzzleSolver {
     private static final String goalState = "123456789";
-    private static ArrayDeque<String> toExploreStates;
-    private static HashMap<String, String> goalPathHierarchy;     // <state, parent> pairs
-    private static HashSet<String> visitedStates;
+    private static Deque<String> statesToExplore;
+    private static Map<String, String> goalPathHierarchy;     // <state, parent> pairs
+    private static Set<String> visitedStates;
     private static long startTime, endTime;
 
     private EightPuzzleSolver() {
     }
 
-    public static void solve(ArrayList<Integer> grid) {
+    public static void solve(List<Integer> grid) {
         String startingState = gridToString(grid);
 
         if (goalState.equals(startingState)) {
@@ -18,8 +19,8 @@ public class EightPuzzleSolver {
             return;
         }
 
-        initializeClassVariables();
-        poluteClassVariablesBeforeStartSolving(startingState);
+        initializeClassFields();
+        populateClassFieldsBeforeStartSolving(startingState);
 
         try {
             solveWithDFS();
@@ -28,32 +29,29 @@ public class EightPuzzleSolver {
         }
     }
 
-    private static void initializeClassVariables() {
-        toExploreStates = new ArrayDeque<>();
+    private static void initializeClassFields() {
+        statesToExplore = new ArrayDeque<>();
         goalPathHierarchy = new HashMap<>();
         visitedStates = new HashSet<>();
     }
 
-    private static void poluteClassVariablesBeforeStartSolving(String startingState) {
+    private static void populateClassFieldsBeforeStartSolving(String startingState) {
         startTime = System.currentTimeMillis();
         visitedStates.add(startingState);
-        toExploreStates.addLast(startingState);
+        statesToExplore.addLast(startingState);
         goalPathHierarchy.put(startingState, null);
     }
 
-    private static String gridToString(ArrayList<Integer> grid) {
-        StringBuilder sb = new StringBuilder();
-        for (int n : grid) sb.append(n);
-        return sb.toString();
+    private static String gridToString(List<Integer> grid) {
+        return grid.stream()
+                .map(String::valueOf)
+                .collect(Collectors.joining());
     }
 
     private static void solveWithDFS() {
-        String exploringState;
-        int blankBoxIndex;
-
-        while (!toExploreStates.isEmpty()) {        // exploring unvisited states
-            exploringState = toExploreStates.removeLast();
-            blankBoxIndex = getStateBlankBoxIndex(exploringState);
+        while (!statesToExplore.isEmpty()) {        // exploring unvisited states
+            String exploringState = statesToExplore.removeLast();
+            int blankBoxIndex = getStateBlankBoxIndex(exploringState);
 
             // making valid moves
             if (blankBoxIndex > 2) move(exploringState, -3);           // move up
@@ -63,19 +61,19 @@ public class EightPuzzleSolver {
         }
     }
 
-    private static void move(String currentState, int moveToWhere) {
+    private static void move(String currentState, int whereToMove) {
         int blankBoxIndex = getStateBlankBoxIndex(currentState);
 
         String stateBeforeMove = currentState;
-        String stateAfterMove = swap(currentState, blankBoxIndex, blankBoxIndex + moveToWhere);
+        String stateAfterMove = swap(currentState, blankBoxIndex, blankBoxIndex + whereToMove);
 
         checkIfSolvedAfterMove(stateBeforeMove, stateAfterMove);
 
         if (!visitedStates.contains(stateAfterMove)) {
             visitedStates.add(stateAfterMove);
-            toExploreStates.addLast(stateAfterMove);        // addFirst() would be BFS
+            statesToExplore.addLast(stateAfterMove);        // addFirst() would be BFS
 
-            // if we comment above line and uncomment bottom one, algorithm will be informed
+            // if we comment line above and uncomment bottom one, algorithm will be informed.
             // addStateToQueueInformly(blankBoxIndex, stateAfterMove);
 
             goalPathHierarchy.put(stateAfterMove, stateBeforeMove);
@@ -95,9 +93,9 @@ public class EightPuzzleSolver {
         int actualNumberOnIndex = state.charAt(index) - '0';
 
         if (correctNumberOnIndex == actualNumberOnIndex) {
-            toExploreStates.addLast(state);
+            statesToExplore.addLast(state);
         } else {
-            toExploreStates.addFirst(state);
+            statesToExplore.addFirst(state);
         }
     }
 
@@ -113,23 +111,23 @@ public class EightPuzzleSolver {
     }
 
     private static void whatWhenSolved() {
-        ArrayList<String> statesFromStartToGoal = new ArrayList<>();
+        List<String> statesFromGoalToStart = new ArrayList<>();
         String state = goalState;
-        statesFromStartToGoal.add(state);
+        statesFromGoalToStart.add(state);
 
         while (true) {
             state = goalPathHierarchy.get(state);
             if (state == null) break;                  // reached starting state
-            statesFromStartToGoal.add(state);
+            statesFromGoalToStart.add(state);
         }
 
-        Collections.reverse(statesFromStartToGoal);
-        printPathFromStartToGoal(statesFromStartToGoal);
+        Collections.reverse(statesFromGoalToStart);
+        printPathFromStartToGoal(statesFromGoalToStart);    // already from start to goal
 
         System.out.println((endTime - startTime) + " miliseconds for DFS");
     }
 
-    private static void printPathFromStartToGoal(ArrayList<String> statesFromStartToGoal) {
+    private static void printPathFromStartToGoal(List<String> statesFromStartToGoal) {
         System.out.println();
         for (String state : statesFromStartToGoal) {
             printStateAsGrid(state);
